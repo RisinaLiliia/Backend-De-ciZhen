@@ -15,7 +15,7 @@ export class WorkspaceReviewsService {
 
   constructor(private readonly reviews: ReviewsService) {}
 
-  async getReviewsRail(
+  async getReviewsOverview(
     query: WorkspaceReviewsQueryDto,
     userId?: string | null,
     _role?: AppRole | null,
@@ -24,18 +24,36 @@ export class WorkspaceReviewsService {
     const locale = this.support.resolveWorkspaceLocale(acceptLanguage);
     const range = query.range ?? '30d';
     const sort = query.sort ?? 'created_desc';
-    const overview = await this.reviews.getPlatformOverview(5, 0, sort, range);
-    const distribution = overview.summary.distribution;
-    const total = overview.summary.total;
+    const requestedLimit = Math.min(100, Math.max(1, Math.trunc(query.limit ?? 20)));
+    const requestedPage = Math.max(1, Math.trunc(query.page ?? 1));
+    const queueOverview = await this.reviews.getPlatformOverview(5, 0, sort, range);
+    const initialListOverview = await this.reviews.getPlatformOverview(
+      requestedLimit,
+      (requestedPage - 1) * requestedLimit,
+      sort,
+      range,
+    );
+    const totalPages = Math.max(1, Math.ceil(initialListOverview.total / requestedLimit));
+    const resolvedPage = Math.min(requestedPage, totalPages);
+    const listOverview = resolvedPage === requestedPage
+      ? initialListOverview
+      : await this.reviews.getPlatformOverview(
+        requestedLimit,
+        (resolvedPage - 1) * requestedLimit,
+        sort,
+        range,
+      );
+    const distribution = listOverview.summary.distribution;
+    const total = listOverview.summary.total;
     const positive =
       Number(distribution['4'] ?? 0) +
       Number(distribution['5'] ?? 0);
     const critical =
       Number(distribution['1'] ?? 0) +
       Number(distribution['2'] ?? 0);
-    const recent = overview.items.length;
+    const recent = queueOverview.items.length;
 
-    const queue: WorkspaceReviewsDecisionQueueItemDto[] = overview.items.map((item) => {
+    const queue: WorkspaceReviewsDecisionQueueItemDto[] = queueOverview.items.map((item) => {
       const rating = Number(item.rating ?? 0);
       const priorityLevel: WorkspaceReviewsDecisionQueueItemDto['actionPriorityLevel'] = rating <= 2
         ? 'high'
@@ -71,6 +89,8 @@ export class WorkspaceReviewsService {
       filters: {
         range,
         sort,
+        page: resolvedPage,
+        limit: requestedLimit,
       },
       summary: {
         items: [
@@ -134,7 +154,7 @@ export class WorkspaceReviewsService {
           {
             key: 'avg',
             label: locale === 'de' ? 'Ø Bewertung' : 'Avg rating',
-            value: overview.summary.averageRating.toFixed(1),
+            value: listOverview.summary.averageRating.toFixed(1),
           },
           {
             key: 'positive',
@@ -147,6 +167,25 @@ export class WorkspaceReviewsService {
             value: String(critical),
           },
         ],
+      },
+      list: {
+        totalCount: total,
+        totalLabel: String(total),
+        sort,
+        page: resolvedPage,
+        limit: requestedLimit,
+        totalPages,
+        emptyTitle: locale === 'de' ? 'Noch keine Bewertungen' : 'No reviews yet',
+        emptyHint: locale === 'de'
+          ? 'Sobald neue Stimmen vorliegen, erscheinen sie hier.'
+          : 'New feedback will appear here as soon as it is available.',
+        items: listOverview.items.map((item) => ({
+          id: String(item._id),
+          authorName: String(item.authorName ?? '').trim() || (locale === 'de' ? 'Anonym' : 'Anonymous'),
+          rating: Math.max(1, Math.min(5, Math.round(Number(item.rating ?? 0)))),
+          text: item.text?.trim() || (locale === 'de' ? 'Noch kein Kommentar hinterlegt.' : 'No written feedback yet.'),
+          createdAt: item.createdAt instanceof Date ? item.createdAt.toISOString() : new Date(item.createdAt).toISOString(),
+        })),
       },
       composer: {
         enabled: true,

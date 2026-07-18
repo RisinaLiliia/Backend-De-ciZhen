@@ -86,13 +86,13 @@ export class WorkspaceService {
     return this.workspaceProviders.getProvidersOverview(query, userId, acceptLanguage);
   }
 
-  async getReviewsRail(
+  async getReviewsOverview(
     query: WorkspaceReviewsQueryDto,
     userId?: string | null,
     role?: AppRole | null,
     acceptLanguage?: string | null,
   ): Promise<WorkspaceReviewsResponseDto> {
-    return this.workspaceReviews.getReviewsRail(query, userId, role, acceptLanguage);
+    return this.workspaceReviews.getReviewsOverview(query, userId, role, acceptLanguage);
   }
 
   async getActionsRail(

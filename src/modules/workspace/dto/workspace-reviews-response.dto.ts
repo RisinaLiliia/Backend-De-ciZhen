@@ -111,6 +111,58 @@ export class WorkspaceReviewsFiltersDto {
 
   @ApiPropertyOptional({ enum: ['created_desc', 'rating_desc'], example: 'created_desc' })
   sort?: 'created_desc' | 'rating_desc';
+
+  @ApiPropertyOptional({ example: 1 })
+  page?: number;
+
+  @ApiPropertyOptional({ example: 20 })
+  limit?: number;
+}
+
+export class WorkspaceReviewsListItemDto {
+  @ApiProperty({ example: '65f0c1a2b3c4d5e6f7a8b9c1' })
+  id: string;
+
+  @ApiProperty({ example: 'Anna K.' })
+  authorName: string;
+
+  @ApiProperty({ example: 5 })
+  rating: number;
+
+  @ApiProperty({ example: 'Schnell, freundlich und sehr zuverlässig.' })
+  text: string;
+
+  @ApiProperty({ example: '2026-02-01T10:00:00.000Z' })
+  createdAt: string;
+}
+
+export class WorkspaceReviewsListDto {
+  @ApiProperty({ example: 21 })
+  totalCount: number;
+
+  @ApiProperty({ example: '21' })
+  totalLabel: string;
+
+  @ApiProperty({ enum: ['created_desc', 'rating_desc'], example: 'created_desc' })
+  sort: 'created_desc' | 'rating_desc';
+
+  @ApiProperty({ example: 1 })
+  page: number;
+
+  @ApiProperty({ example: 20 })
+  limit: number;
+
+  @ApiProperty({ example: 2 })
+  totalPages: number;
+
+  @ApiProperty({ example: 'Noch keine Bewertungen' })
+  emptyTitle: string;
+
+  @ApiProperty({ example: 'Sobald neue Stimmen vorliegen, erscheinen sie hier.' })
+  emptyHint: string;
+
+  @ApiProperty({ type: WorkspaceReviewsListItemDto, isArray: true })
+  items: WorkspaceReviewsListItemDto[];
 }
 
 export class WorkspaceReviewsResponseDto {
@@ -138,6 +190,9 @@ export class WorkspaceReviewsResponseDto {
 
   @ApiProperty({ type: WorkspaceReviewsDecisionPanelDto })
   decisionPanel: WorkspaceReviewsDecisionPanelDto;
+
+  @ApiProperty({ type: WorkspaceReviewsListDto })
+  list: WorkspaceReviewsListDto;
 
   @ApiProperty({ type: WorkspaceReviewsComposerDto })
   composer: WorkspaceReviewsComposerDto;
