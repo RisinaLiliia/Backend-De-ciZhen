@@ -32,7 +32,7 @@ describe('WorkspaceService (unit)', () => {
   };
 
   const reviewsMock = {
-    getReviewsRail: jest.fn(),
+    getReviewsOverview: jest.fn(),
   };
 
   const actionsMock = {
@@ -139,14 +139,14 @@ describe('WorkspaceService (unit)', () => {
     expect(result).toBe(expected);
   });
 
-  it('delegates reviews rail to WorkspaceReviewsService', async () => {
+  it('delegates reviews overview to WorkspaceReviewsService', async () => {
     const expected = { section: 'reviews' };
-    const query = { range: '30d', sort: 'created_desc' };
-    reviewsMock.getReviewsRail.mockResolvedValue(expected);
+    const query = { range: '30d', sort: 'created_desc', page: 2, limit: 10 };
+    reviewsMock.getReviewsOverview.mockResolvedValue(expected);
 
-    const result = await service.getReviewsRail(query as any, 'user-1', 'provider', 'de-DE');
+    const result = await service.getReviewsOverview(query as any, 'user-1', 'provider', 'de-DE');
 
-    expect(reviewsMock.getReviewsRail).toHaveBeenCalledWith(query, 'user-1', 'provider', 'de-DE');
+    expect(reviewsMock.getReviewsOverview).toHaveBeenCalledWith(query, 'user-1', 'provider', 'de-DE');
     expect(result).toBe(expected);
   });
 

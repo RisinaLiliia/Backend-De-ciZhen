@@ -169,18 +169,18 @@ export class WorkspaceController {
   @ApiSecurity({} as any)
   @ApiBearerAuth('access-token')
   @ApiOperation({
-    summary: 'Unified workspace reviews rail contract',
+    summary: 'Unified workspace reviews section contract',
     description:
-      'Returns backend-owned summary cards, queue semantics, and composer permissions for `workspace?section=reviews`.',
+      'Returns backend-owned summary cards, decision queue semantics, composer permissions, and paginated review list data for `workspace?section=reviews`.',
   })
   @ApiOkResponse({ type: WorkspaceReviewsResponseDto })
   @ApiPublicErrors()
-  async getReviewsRail(
+  async getReviewsOverview(
     @Query() query: WorkspaceReviewsQueryDto,
     @CurrentUser() user: CurrentUserPayload | null,
     @Headers('accept-language') acceptLanguage?: string,
   ): Promise<WorkspaceReviewsResponseDto> {
-    return this.workspace.getReviewsRail(query, user?.userId, user?.role, acceptLanguage);
+    return this.workspace.getReviewsOverview(query, user?.userId, user?.role, acceptLanguage);
   }
 
   @UseGuards(OptionalJwtAuthGuard)

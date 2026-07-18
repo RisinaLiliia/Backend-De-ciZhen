@@ -139,6 +139,25 @@ Cross-cutting concerns such as authentication, guards, session handling, consent
 - **MongoDB** stores core application data
 - **Redis** manages refresh/session flows, short-lived tokens, cache, and deduplication logic
 
+## Project Documentation
+
+The backend follows the shared cross-repository documentation set. The backend-local pointer file is here:
+
+- [docs/platform-engineering-standard.md](docs/platform-engineering-standard.md)
+
+The canonical documentation set is maintained in the frontend repository because the workspace-first SaaS shell is anchored there.
+
+It defines:
+
+- target SaaS architecture
+- current-state snapshot
+- desired final-state architecture
+- workspace-first product rules
+- frontend/backend ownership boundaries
+- design system and styling rules
+- anti-legacy and anti-duplication standards
+- definition of done for refactors and new platform work
+
 ---
 
 ## Core Modules
