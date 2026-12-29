@@ -25,6 +25,23 @@ type SimpleRedisClient = {
 
 type RedisClient = SimpleRedisClient;
 
+// Limit how long HTTP startup waits. Keep the same Redis client retrying in the background.
+const REDIS_STARTUP_TIMEOUT_MS = 8_000;
+
+async function connectAtStartup(client: RedisClient): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      client.connect(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Redis startup timed out")), REDIS_STARTUP_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 type MemoryEntry = {
   value: string;
   expiresAt: number | null;
@@ -123,9 +140,10 @@ function createInMemoryRedisClient(): RedisClient {
         const password = String(config.get("app.redisPassword") ?? "");
 
         const client = (redisUrl
-          ? createClient({ url: redisUrl })
+          ? createClient({ url: redisUrl, disableOfflineQueue: true })
           : createClient({
               socket: { host, port },
+              disableOfflineQueue: true,
               ...(password ? { password } : {}),
             })) as unknown as RedisClient;
         client.__mode = "redis";
@@ -136,18 +154,12 @@ function createInMemoryRedisClient(): RedisClient {
         });
 
         try {
-          await client.connect();
-          return client;
+          await connectAtStartup(client);
         } catch (err: unknown) {
           const message = err instanceof Error ? err.message : String(err);
-          logger.warn(`Redis unavailable at startup, using in-memory fallback: ${message}`);
-          try {
-            client.disconnect?.();
-          } catch {
-            // ignore cleanup errors in fallback path
-          }
-          return createInMemoryRedisClient();
+          logger.warn(`Starting HTTP with Redis unavailable: ${message}`);
         }
+        return client;
       },
     },
     RedisService,

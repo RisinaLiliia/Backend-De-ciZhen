@@ -463,6 +463,17 @@ Source files:
 - `GET /health/live` — liveness probe
 - `GET /health/ready` — readiness probe with Mongo + Redis status
 
+The API waits up to 8 seconds for Redis at startup. MongoDB remains required.
+If Redis is still connecting, HTTP starts and the same Redis client keeps retrying.
+Check the readiness body even when HTTP returns 200. While Redis is reconnecting,
+`status` is `degraded`, public reads remain available and `/auth` routes return 503
+so that session changes never go to a separate in-memory store. Retry failed
+operations such as logout after recovery.
+
+Restore Redis connectivity and confirm `mongo.ready`, `redis.connected` and
+`status: "ok"`. No API restart is required for a normal reconnect. In-memory
+sessions are only used when `REDIS_DISABLED=true` is set explicitly.
+
 ---
 
 ## Request Logging

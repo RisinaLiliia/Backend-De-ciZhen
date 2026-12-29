@@ -11,6 +11,7 @@ import {
   Res,
   ServiceUnavailableException,
   UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
 import { createPublicKey, createVerify } from "crypto";
@@ -22,6 +23,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { ConfigService } from "@nestjs/config";
+import { SessionStoreGuard } from "./guards/session-store.guard";
 import { AuthService } from "./auth.service";
 import { RegisterDto } from "./dto/register.dto";
 import { LoginDto } from "./dto/login.dto";
@@ -36,6 +38,7 @@ import { ApiErrors, ApiAuthErrors, ApiPublicErrors } from "../../common/swagger/
 
 @ApiTags("auth")
 @Controller("auth")
+@UseGuards(SessionStoreGuard)
 export class AuthController {
   private static readonly REFRESH_COOKIE_PATH = "/";
   private appleJwksCache:

@@ -10,6 +10,7 @@ jest.setTimeout(30000);
 
 describe('auth (e2e)', () => {
   let app: INestApplication;
+  const sessionStoreReady = jest.fn(() => true);
   let ctx: E2EContext;
   const prevPasswordResetReturnLink = process.env.PASSWORD_RESET_RETURN_LINK;
   const prevPasswordResetPath = process.env.PASSWORD_RESET_PATH;
@@ -20,6 +21,7 @@ describe('auth (e2e)', () => {
 
     const store = new Map<string, string>();
     const redisMock: Partial<RedisService> = {
+      isSessionStoreReady: sessionStoreReady,
       set: async (key: string, value: string) => {
         store.set(key, value);
       },
@@ -47,6 +49,31 @@ describe('auth (e2e)', () => {
     process.env.PASSWORD_RESET_RETURN_LINK = prevPasswordResetReturnLink;
     process.env.PASSWORD_RESET_PATH = prevPasswordResetPath;
     await teardownTestApp(ctx, mongoose);
+  });
+
+  it('rejects auth during a session store outage and revokes the token after recovery', async () => {
+    const server = app.getHttpServer();
+    const account = {
+      name: 'Recovery',
+      email: 'redis-recovery@test.local',
+      password: 'Passw0rd!123',
+      role: 'client',
+      acceptPrivacyPolicy: true,
+    };
+    const registration = await request(server).post('/auth/register').send(account).expect(201);
+    const cookie = registration.headers['set-cookie'][0].split(';')[0];
+    sessionStoreReady.mockReturnValue(false);
+    try {
+      await request(server).get('/health/live').expect(200);
+      await request(server).post('/auth/logout').set('Cookie', cookie).expect(503);
+      await request(server).post('/auth/refresh').set('Cookie', cookie).expect(503);
+      await request(server).post('/auth/reset-password').send({}).expect(503);
+      await request(server).post('/auth/register').send(account).expect(503);
+    } finally {
+      sessionStoreReady.mockReturnValue(true);
+    }
+    await request(server).post('/auth/logout').set('Cookie', cookie).expect(200);
+    await request(server).post('/auth/refresh').set('Cookie', cookie).expect(401);
   });
 
   it('register sets refresh cookie and returns access token', async () => {
