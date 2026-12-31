@@ -8,8 +8,9 @@ type SimpleRedisClient = {
   del(...keys: string[]): Promise<unknown>;
   ping?(): Promise<unknown>;
   quit?(): Promise<unknown>;
-  disconnect?(): void;
+  disconnect?(): Promise<void> | void;
   isOpen?: boolean;
+  isReady?: boolean;
   keys?(pattern: string): Promise<string[]>;
   scan?(
     cursor: string,
@@ -137,13 +138,17 @@ export class RedisService implements OnApplicationShutdown {
     }
   }
 
+  isSessionStoreReady(): boolean {
+    return this.redisClient.__mode === "memory" || this.redisClient.isReady === true;
+  }
+
   async getHealthStatus(): Promise<RedisHealthStatus> {
     const mode = this.redisClient.__mode ?? "redis";
     if (mode === "memory") {
       return { mode, connected: false, degraded: true };
     }
 
-    if (this.redisClient.isOpen === false) {
+    if (this.redisClient.isOpen === false || this.redisClient.isReady === false) {
       return { mode: "redis", connected: false, degraded: true };
     }
 
@@ -165,12 +170,13 @@ export class RedisService implements OnApplicationShutdown {
     try {
       if (this.redisClient.__mode === "memory") return;
 
-      if (this.redisClient.quit) {
+      if (this.redisClient.isOpen === false) return;
+      if (this.redisClient.isReady !== false && this.redisClient.quit) {
         await this.redisClient.quit();
         return;
       }
 
-      this.redisClient.disconnect?.();
+      await this.redisClient.disconnect?.();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       this.logger.warn(`Redis shutdown cleanup failed: ${message}`);

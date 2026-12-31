@@ -1,5 +1,6 @@
 // src/modules/auth/auth.controller.spec.ts
 import { Test } from "@nestjs/testing";
+import { RedisService } from "../../infra/redis.service";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { ConfigService } from "@nestjs/config";
@@ -36,6 +37,7 @@ describe("AuthController (unit)", () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [
+        { provide: RedisService, useValue: { isSessionStoreReady: () => true } },
         { provide: AuthService, useValue: authServiceMock },
         { provide: ConfigService, useValue: configServiceMock },
       ],
