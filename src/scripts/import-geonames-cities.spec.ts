@@ -13,7 +13,7 @@ import {
 describe('import-geonames-cities', () => {
   it('deduplicates same-name GeoNames rows before persistence', () => {
     const primaryLine =
-      '2803489\tZwochau\tZwochau\tCvokhau,Grebehna,Zwochau,Zwochau vald,ci wo hao,Цвохау,茨沃豪\t51.46467\t12.26844\tP\tPPL\tDE\t\t13\t00\t14730\t14730340\t1167\t\t112\tEurope/Berlin\t2025-03-11';
+      '2803489\tZwochau\tZwochau\tCvokhau,Grebehna,Zwochau,Zwochau vald,ci wo hao,\u0426\u0432\u043e\u0445\u0430\u0443,茨沃豪\t51.46467\t12.26844\tP\tPPL\tDE\t\t13\t00\t14730\t14730340\t1167\t\t112\tEurope/Berlin\t2025-03-11';
     const duplicateLine =
       '2803490\tZwochau\tZwochau\tGut Zwochau,Zwochau\t51.44009\t12.80792\tP\tPPL\tDE\t\t13\t00\t14729\t14729380\t0\t\t149\tEurope/Berlin\t2025-03-11';
 

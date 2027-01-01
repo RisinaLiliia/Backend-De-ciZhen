@@ -189,7 +189,7 @@ describe('v6.2 requests /my publish flow (e2e)', () => {
       .expect(200);
   });
 
-  it('POST /requests/my/:id/publish returns 404 for чужой запрос', async () => {
+  it('POST /requests/my/:id/publish returns 404 for another user's request', async () => {
     const client1 = await registerAndGetToken(app, 'client', 'client-req2@test.local', 'Client Two');
     const client2 = await registerAndGetToken(app, 'client', 'client-req3@test.local', 'Client Three');
 

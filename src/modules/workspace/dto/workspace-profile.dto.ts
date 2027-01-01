@@ -156,10 +156,10 @@ export class RegisterWorkspaceProfileDto extends SaveWorkspaceProfileDto {
   @IsString()
   @MinLength(8)
   @MaxLength(64)
-  @Matches(/[A-ZА-ЯЁ]/, { message: 'password must contain at least one uppercase letter' })
-  @Matches(/[a-zа-яё]/, { message: 'password must contain at least one lowercase letter' })
+  @Matches(/[\p{Lu}]/u, { message: 'password must contain at least one uppercase letter' })
+  @Matches(/[\p{Ll}]/u, { message: 'password must contain at least one lowercase letter' })
   @Matches(/\d/, { message: 'password must contain at least one digit' })
-  @Matches(/[^A-Za-zА-Яа-яЁё0-9]/, { message: 'password must contain at least one symbol' })
+  @Matches(/[^\p{L}\p{N}]/u, { message: 'password must contain at least one symbol' })
   password: string;
 
   @ApiProperty({ example: '68163f3d8ff0c1a8f677a111' })

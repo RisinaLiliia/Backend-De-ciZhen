@@ -10,14 +10,14 @@ export class ResetPasswordDto {
   @IsString()
   @MinLength(8)
   @MaxLength(64)
-  @Matches(/[A-ZА-ЯЁ]/, {
+  @Matches(/[\p{Lu}]/u, {
     message: "password must contain at least one uppercase letter",
   })
-  @Matches(/[a-zа-яё]/, {
+  @Matches(/[\p{Ll}]/u, {
     message: "password must contain at least one lowercase letter",
   })
   @Matches(/\d/, { message: "password must contain at least one digit" })
-  @Matches(/[^A-Za-zА-Яа-яЁё0-9]/, {
+  @Matches(/[^\p{L}\p{N}]/u, {
     message: "password must contain at least one symbol",
   })
   password: string;
